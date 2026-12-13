@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Akıllı Öğrenci Quiz Portalı | 1. Sınıf - TYT &amp; LGS</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --secondary: #0f172a;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-text: #14532d;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-text: #7f1d1d;
+      --warning: #d97706;
+      --exp-bg: #f1f5f9;
+      --bubble-bg: #ffffff;
+      --bubble-border: #3b82f6;
+      --radius: clamp(12px, 2vw, 18px);
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --secondary: #f8fafc;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #334155;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.15);
+      --success-text: #86efac;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-text: #fca5a5;
+      --warning: #f59e0b;
+      --exp-bg: #0f172a;
+      --bubble-bg: #1e293b;
+      --bubble-border: #38bdf8;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: clamp(14px, 1.5vw, 16px);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: clamp(48px, 8vh, 80px);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: clamp(12px, 2.5vw, 24px) clamp(12px, 2vw, 18px);
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #ffffff;
+      padding: clamp(14px, 2.2vw, 20px) clamp(16px, 2.5vw, 22px);
+      border-radius: var(--radius);
+      margin-bottom: clamp(14px, 2vw, 20px);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header.app-header h1 {
+      font-size: clamp(1.1rem, 2.4vw, 1.42rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header.app-header p {
+      font-size: clamp(0.78rem, 1.4vw, 0.88rem);
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .menu-trigger-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 42px;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .menu-trigger-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Yan Açılır Ayarlar Menüsü (Drawer) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(360px, 88vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 35px rgba(0, 0, 0, 0.45);
+      z-index: 210;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .settings-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    .close-drawer-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .theme-switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .theme-opt-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .theme-opt-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .history-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-info {
+      font-size: 0.83rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .history-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .reset-hist-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--secondary);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .reset-hist-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .char-card-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .char-card-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .char-card-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+
+    .char-card-btn span {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .custom-upload-box {
+      border: 1.5px dashed var(--border);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .upload-label-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Sağdan / Soldan Çıkan Animasyonlu Karakter & Konuşma Balonu */
+    .peek-assistant {
+      position: fixed;
+      bottom: 18px;
+      z-index: 150;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      max-width: min(360px, 92vw);
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+    }
+
+    .peek-assistant.side-right {
+      right: 12px;
+      flex-direction: row-reverse;
+      transform: translateX(120%);
+      opacity: 0;
+    }
+
+    .peek-assistant.side-left {
+      left: 12px;
+      flex-direction: row;
+      transform: translateX(-120%);
+      opacity: 0;
+    }
+
+    .peek-assistant.visible {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Test Sırasında Tamamen Gizli & Dikkat Dağıtmayan Mod */
+    body.quiz-active .peek-assistant {
+      display: none !important;
+    }
+
+    .peek-character-stage {
+      width: 78px;
+      height: 78px;
+      min-width: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #3b82f6, #1e3a8a);
+      border: 3px solid #38bdf8;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      animation: charBounce 1.8s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    .peek-character-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes charBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-6px) rotate(-4deg) scale(1.03); }
+      50% { transform: translateY(0) rotate(3deg) scale(0.98); }
+      75% { transform: translateY(-4px) rotate(-2deg) scale(1.02); }
+    }
+
+    .anim-eye {
+      transform-origin: center;
+      animation: eyeBlink 4s infinite;
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    .anim-wiggle {
+      transform-origin: center;
+      animation: headTilt 2.4s ease-in-out infinite;
+    }
+
+    @keyframes headTilt {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .peek-speech-card {
+      background: var(--bubble-bg);
+      border: 2px solid var(--bubble-border);
+      color: var(--secondary);
+      padding: 11px 14px;
+      border-radius: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      position: relative;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .peek-speech-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .peek-char-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.03em;
+    }
+
+    .peek-dismiss {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    /* Ana Kart ve Form Elemanları */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: clamp(16px, 2.5vw, 22px);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: clamp(14px, 2vw, 20px);
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      display: block;
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .mini-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      min-height: 32px;
+    }
+
+    .level-select-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .select-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .select-box label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+
+    .styled-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .styled-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    .quick-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+
+    .quick-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 34px;
+      transition: all 0.14s ease;
+    }
+
+    .quick-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .quick-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .tabs-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      user-select: none;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active .check-box {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .count-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .count-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      min-height: 40px;
+      min-width: 42px;
+      transition: all 0.15s ease;
+    }
+
+    .count-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .count-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .custom-count-input {
+      width: 96px;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .custom-count-input:focus,
+    .custom-count-input.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+      transition: background 0.18s ease, transform 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      border: none;
+      padding: 15px 28px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      min-height: 50px;
+      margin-top: 16px;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+    }
+
+    .btn-success:hover {
+      filter: brightness(0.95);
+    }
+
+    .sticky-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      border: 1px solid #334155;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .sticky-bar.visible {
+      display: flex;
+    }
+
+    .timer-box {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 5px 12px;
+      border-radius: 10px;
+      color: #38bdf8;
+    }
+
+    .progress-info {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .source-tag {
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+    }
+
+    .loader-card {
+      display: none;
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .loader-card.visible {
+      display: block;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(15px, 2.5vw, 20px);
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+
+    .q-card.correct-card {
+      border: 2px solid var(--success);
+    }
+
+    .q-card.wrong-card {
+      border: 2px solid var(--danger);
+    }
+
+    .q-card.blank-card {
+      border: 2px solid var(--warning);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-num {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 4px 11px;
+      border-radius: 8px;
+    }
+
+    .q-topic {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .q-text {
+      font-size: clamp(0.98rem, 1.8vw, 1.06rem);
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: 14px;
+      white-space: pre-line;
+    }
+
+    .options-col {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      cursor: pointer;
+      min-height: 46px;
+      transition: all 0.14s ease;
+      background: var(--surface-alt);
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .opt-label:hover {
+      border-color: var(--primary);
+    }
+
+    .opt-label.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+
+    .opt-label.opt-correct {
+      border-color: var(--success) !important;
+      background: var(--success-bg) !important;
+      color: var(--success-text) !important;
+      font-weight: 700;
+    }
+
+    .opt-label.opt-wrong {
+      border-color: var(--danger) !important;
+      background: var(--danger-bg) !important;
+      color: var(--danger-text) !important;
+      text-decoration: line-through;
+    }
+
+    .opt-letter {
+      min-width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--border);
+      color: var(--secondary);
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .opt-label.selected .opt-letter {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .opt-label.opt-correct .opt-letter {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .opt-label.opt-wrong .opt-letter {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .explanation-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--exp-bg);
+      border-left: 4px solid var(--primary);
+      font-size: 0.9rem;
+      color: var(--text);
+      display: none;
+    }
+
+    .explanation-box.visible {
+      display: block;
+    }
+
+    .result-card {
+      display: none;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: var(--radius);
+      padding: clamp(18px, 3vw, 24px);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .score-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .score-circle {
+      background: rgba(56, 189, 248, 0.16);
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 12px 20px;
+      text-align: center;
+    }
+
+    .score-circle .num {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #38bdf8;
+      line-height: 1.1;
+    }
+
+    .score-circle .lbl {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #cbd5e1;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-item {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-item .val {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .stat-item .key {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .text-green { color: #4ade80; }
+    .text-red { color: #f87171; }
+    .text-amber { color: #fbbf24; }
+
+    @media (max-width: 600px) {
+      .controls-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-primary {
+        width: 100%;
+      }
+      .score-circle {
+        width: 100%;
+      }
+      .peek-character-stage {
+        width: 64px;
+        height: 64px;
+        min-width: 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Yan Açılır Ayarlar Menüsü (Drawer) -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="settings-drawer" id="settingsDrawer" aria-label="Ayarlar Menüsü">
+    <div class="drawer-header">
+      <h2>⚙️ Ayarlar &amp; Rehber Seçimi</h2>
+      <button type="button" class="close-drawer-btn" id="closeDrawerBtn" aria-label="Menüyü Kapat">✕</button>
+    </div>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Görünüm Modu</span>
+      <div class="theme-switch-row">
+        <button type="button" class="theme-opt-btn active" id="darkModeBtn">🌙 Karanlık Mod</button>
+        <button type="button" class="theme-opt-btn" id="lightModeBtn">☀️ Aydınlık Mod</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Tekrar Sorulmama Hafızası</span>
+      <div class="history-box">
+        <div class="history-info">
+          <span id="seenCountLabel">0 soru kayıtlı</span>
+          <span class="history-sub">Görülen sorular tekrarlanmaz</span>
+        </div>
+        <button type="button" class="reset-hist-btn" id="resetSeenBtn">↻ Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Animasyonlu Rehber Karakterin</span>
+      <div class="char-grid" id="charGrid">
+        <button type="button" class="char-card-btn active" data-char="minion">
+          <div id="preview-minion"></div>
+          <span>🍌 Mini Sarı</span>
+        </button>
+        <button type="button" class="char-card-btn" data-char="scrat">
+          <div id="preview-scrat"></div>
+          <span>🌰 Palamut Avcısı</span>
+        </button>
+        <button type="button" class="char-card-btn" data-char="robo">
+          <div id="preview-robo"></div>
+          <span>🤖 Neşeli Robot</span>
+        </button>
+        <button type="button" class="char-card-btn" data-char="astro">
+          <div id="preview-astro"></div>
+          <span>🚀 Uzay Kâşifi</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <span class="drawer-label">Kendi Karakter Resmini Yükle &amp; Canlandır</span>
+      <div class="custom-upload-box">
+        <p style="font-size:0.8rem; color:var(--muted);">Sevdiğin bir karakter görselini seç, sağdan soldan çıkan animasyonla canlansın!</p>
+        <label class="upload-label-btn">
+          <span>🖼️ Resim Seç ve Canlandır</span>
+          <input type="file" id="customCharUpload" accept="image/*" style="display:none;" />
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sağdan / Soldan Çıkan Animasyonlu Rehber -->
+  <div class="peek-assistant side-right" id="peekAssistant">
+    <div class="peek-character-stage" id="peekAvatarStage" title="Tekrar konuşturmak için dokun"></div>
+    <div class="peek-speech-card">
+      <div class="peek-speech-top">
+        <span class="peek-char-title" id="peekCharTitle">Mini Sarı Kahraman</span>
+        <button type="button" class="peek-dismiss" id="peekDismissBtn" title="Gizle">✕</button>
+      </div>
+      <div id="peekSpeechText">Bello! Oo, süper zeki öğrenci gelmiş! Sınıfını ve derslerini seç bakalım!</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="app-header">
+      <div>
+        <h1>Akıllı Öğrenci Quiz Portalı</h1>
+        <p>1. Sınıftan Üniversiteye (TYT &amp; LGS) • Tekrarsız Soru Sistemi</p>
+      </div>
+      <button type="button" class="menu-trigger-btn" id="openMenuBtn">
+        <span>☰ Menü</span>
+      </button>
+    </header>
+
+    <!-- Ayarlar Paneli -->
+    <div class="card" id="setupPanel">
+      <span class="section-label" style="margin-bottom:8px;">1. Okul Kademesi veya Sınav Türü Seçin</span>
+
+      <div class="quick-pills-row" id="quickStagePills">
+        <button type="button" class="quick-pill" data-stage="ilkokul">🎒 İlkokul (1-4)</button>
+        <button type="button" class="quick-pill" data-stage="ortaokul">📘 Ortaokul (5-8)</button>
+        <button type="button" class="quick-pill" data-stage="lgs">🎯 LGS Hazırlık</button>
+        <button type="button" class="quick-pill" data-stage="lise">🎓 Lise (9-12)</button>
+        <button type="button" class="quick-pill" data-stage="tyt">🏆 TYT Hazırlık</button>
+      </div>
+
+      <div class="level-select-wrap">
+        <div class="select-box">
+          <label for="gradeSelect">Sınıf / Sınav Kademesi</label>
+          <select id="gradeSelect" class="styled-select">
+            <optgroup label="İlkokul">
+              <option value="1. Sınıf">1. Sınıf (İlkokul)</option>
+              <option value="2. Sınıf">2. Sınıf (İlkokul)</option>
+              <option value="3. Sınıf">3. Sınıf (İlkokul)</option>
+              <option value="4. Sınıf">4. Sınıf (İlkokul)</option>
+            </optgroup>
+            <optgroup label="Ortaokul &amp; LGS">
+              <option value="5. Sınıf">5. Sınıf (Ortaokul)</option>
+              <option value="6. Sınıf">6. Sınıf (Ortaokul)</option>
+              <option value="7. Sınıf">7. Sınıf (Ortaokul)</option>
+              <option value="8. Sınıf">8. Sınıf (Ortaokul)</option>
+              <option value="LGS">LGS Hazırlık (8. Sınıf Geneli)</option>
+            </optgroup>
+            <optgroup label="Lise &amp; Üniversite (TYT)">
+              <option value="9. Sınıf">9. Sınıf (Lise)</option>
+              <option value="10. Sınıf" selected>10. Sınıf (Lise)</option>
+              <option value="11. Sınıf">11. Sınıf (Lise)</option>
+              <option value="12. Sınıf">12. Sınıf (Lise)</option>
+              <option value="TYT">TYT (Üniversite Temel Yeterlilik)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="select-box">
+          <label for="difficultySelect">Zorluk Seviyesi</label>
+          <select id="difficultySelect" class="styled-select">
+            <option value="Kolay / Temel">Kolay / Temel Kazanım</option>
+            <option value="Orta / Sınav Ayarı" selected>Orta / Okul &amp; Sınav Ayarı</option>
+            <option value="Zor / Yeni Nesil">Zor / Yeni Nesil &amp; Analitik</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-header-row">
+        <span class="section-label">2. Dersleri Seçin (Birden Fazla Seçilebilir)</span>
+        <div class="mini-actions">
+          <button type="button" class="mini-link" id="selectAllSubjects">Tümünü Seç</button>
+          <button type="button" class="mini-link" id="clearSubjects">Temizle</button>
+        </div>
+      </div>
+
+      <div class="tabs-wrap" id="subjectTabs">
+        <button type="button" class="tab-btn active" data-subject="Türkçe"><span class="check-box">✓</span>Türkçe</button>
+        <button type="button" class="tab-btn active" data-subject="Matematik"><span class="check-box">✓</span>Matematik</button>
+        <button type="button" class="tab-btn" data-subject="Fen Bilimleri"><span class="check-box"></span>Fen Bilimleri</button>
+        <button type="button" class="tab-btn" data-subject="Sosyal / Tarih-Coğrafya"><span class="check-box"></span>Sosyal / Tarih-Coğrafya</button>
+        <button type="button" class="tab-btn" data-subject="İngilizce"><span class="check-box"></span>İngilizce</button>
+        <button type="button" class="tab-btn" data-subject="Genel Kültür"><span class="check-box"></span>Genel Kültür</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="count-group">
+          <span class="section-label" style="margin:0;">Soru Sayısı:</span>
+          <button type="button" class="count-btn active" data-count="5">5</button>
+          <button type="button" class="count-btn" data-count="10">10</button>
+          <button type="button" class="count-btn" data-count="15">15</button>
+          <button type="button" class="count-btn" data-count="20">20</button>
+          <button type="button" class="count-btn" data-count="30">30</button>
+          <input type="number" id="customCountInput" class="custom-count-input" min="1" max="50" placeholder="Adet gir..." title="1-50 arası özel soru adedi girin" />
+        </div>
+
+        <button type="button" class="btn-primary" id="startBtn">
+          <span>▶ Testi Başlat</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Üst Sabit Kronometre Çubuğu -->
+    <div class="sticky-bar" id="stickyBar">
+      <div class="progress-info" id="progressText">0 / 5 Cevaplandı</div>
+      <div class="source-tag" id="sourceBadge">AI Canlı Soru Üretimi</div>
+      <div class="timer-box" id="timerDisplay">⏱ 00:00</div>
+    </div>
+
+    <!-- Yükleniyor Ekranı -->
+    <div class="card loader-card" id="loaderCard">
+      <div class="spinner"></div>
+      <h3 style="margin-bottom:6px;">Yapay Zekâ Yeni Sorular Hazırlıyor...</h3>
+      <p style="color:var(--muted); font-size:0.92rem;">Daha önce sorulmamış özgün sorular seçiliyor.</p>
+    </div>
+
+    <!-- Sonuç Kartı -->
+    <div class="result-card" id="resultCard">
+      <div class="score-hero">
+        <div>
+          <h2 id="resultTitle" style="font-size:1.3rem; margin-bottom:4px;">Test Tamamlandı!</h2>
+          <p id="resultSub" style="color:#cbd5e1; font-size:0.9rem;">Aşağıdan tüm soruların doğru cevaplarını ve çözümlerini inceleyebilirsin.</p>
+        </div>
+        <div class="score-circle">
+          <div class="num" id="scoreValue">0</div>
+          <div class="lbl">100 Üzerinden Puan</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="val text-green" id="statCorrect">0</div>
+          <div class="key">Doğru</div>
+        </div>
+        <div class="stat-item">
+          <div class="val text-red" id="statWrong">0</div>
+          <div class="key">Yanlış</div>
+        </div>
+        <div class="stat-item">
+          <div class="val text-amber" id="statBlank">0</div>
+          <div class="key">Boş</div>
+        </div>
+        <div class="stat-item">
+          <div class="val" id="statTime">00:00</div>
+          <div class="key">Toplam Süre</div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; text-align:right;">
+        <button type="button" class="btn-primary" id="retryBtn">↻ Yeni Test Oluştur</button>
+      </div>
+    </div>
+
+    <!-- Alt Alta Sorular Alanı -->
+    <div id="quizArea" style="display:none;">
+      <div class="questions-list" id="questionsContainer"></div>
+      <button type="button" class="btn-success" id="finishBtn">✓ Testi Bitir ve Sonuçları Gör</button>
+    </div>
+  </div>
+
+  <script>
+    const CHARACTERS = {
+      minion: {
+        name: "🍌 Mini Sarı Kahraman",
+        svg: `<svg class="anim-wiggle" viewBox="0 0 64 64" width="58" height="58">
+          <rect x="14" y="8" width="36" height="48" rx="18" fill="#facc15"/>
+          <path d="M14 38 h36 v10 a10 10 0 0 1 -10 10 h-16 a10 10 0 0 1 -10 -10 z" fill="#2563eb"/>
+          <rect x="12" y="21" width="40" height="6" fill="#1e293b"/>
+          <circle cx="32" cy="24" r="9" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <g class="anim-eye">
+            <circle cx="32" cy="24" r="5" fill="#ffffff"/>
+            <circle cx="33" cy="24" r="2.5" fill="#451a03"/>
+          </g>
+          <path d="M25 35 Q32 41 39 35" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>`,
+        lines: {
+          welcome: "Bello! Oo, süper zeki öğrenci gelmiş! Sınıfını veya sınavını seç bakalım!",
+          stage: "Harika seçim! 1. sınıftan TYT'ye kadar her seviyede yanında muz enerjisi var!",
+          highScore: "BANA-NA! Muhteşemsin! Bu puanla profesör unvanını resmen kazandın!",
+          midScore: "Harika çaba şampiyon! Çözüm açıklamalarına göz at, bir dahakine 100 garanti!",
+          lowScore: "Hiç dert değil kâşif! Çözümleri oku ve hemen rövanşa çık!"
+        }
+      },
+      scrat: {
+        name: "🌰 Palamut Avcısı",
+        svg: `<svg class="anim-wiggle" viewBox="0 0 64 64" width="58" height="58">
+          <ellipse cx="32" cy="36" rx="18" ry="20" fill="#92400e"/>
+          <ellipse cx="32" cy="38" rx="12" ry="14" fill="#d97706"/>
+          <g class="anim-eye">
+            <circle cx="24" cy="24" r="6" fill="#ffffff"/>
+            <circle cx="40" cy="24" r="6" fill="#ffffff"/>
+            <circle cx="25" cy="24" r="2.5" fill="#0f172a"/>
+            <circle cx="39" cy="24" r="2.5" fill="#0f172a"/>
+          </g>
+          <ellipse cx="32" cy="33" rx="7" ry="4" fill="#451a03"/>
+          <rect x="28" y="37" width="3.5" height="5" rx="1" fill="#ffffff"/>
+          <rect x="32.5" y="37" width="3.5" height="5" rx="1" fill="#ffffff"/>
+        </svg>`,
+        lines: {
+          welcome: "Hii! Oo zeki çocuk gelmiş! 1. sınıftan TYT'ye kadar en lezzetli palamutları bulalım!",
+          stage: "Güzel rota! Bu kademede soruları meşe palamudu gibi tek tek yakalayalım!",
+          highScore: "İnanılmaz! Altın palamut ödülünü kazandın! Buz devrinin en zekisi sensin!",
+          midScore: "Çok iyi mücadele! Açıklamaları okuyunca eksiklerin hepsi tamamdır!",
+          lowScore: "Buzlar biraz kaygandı ama pes etmek yok! Hataları incele, yeni testte hepsini yakala!"
+        }
+      },
+      robo: {
+        name: "🤖 Neşeli Robot BEEP",
+        svg: `<svg class="anim-wiggle" viewBox="0 0 64 64" width="58" height="58">
+          <line x1="32" y1="6" x2="32" y2="14" stroke="#38bdf8" stroke-width="3"/>
+          <circle cx="32" cy="6" r="3.5" fill="#f43f5e"/>
+          <rect x="14" y="14" width="36" height="34" rx="10" fill="#64748b" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="20" y="22" width="24" height="12" rx="5" fill="#0f172a"/>
+          <g class="anim-eye">
+            <circle cx="26" cy="28" r="3" fill="#38bdf8"/>
+            <circle cx="38" cy="28" r="3" fill="#38bdf8"/>
+          </g>
+          <rect x="23" y="39" width="18" height="4" rx="2" fill="#4ade80"/>
+        </svg>`,
+        lines: {
+          welcome: "Bip-bop! Sensörlerim süper yüksek zekâ tespit etti! Oo, bizim dahi öğrenci gelmiş!",
+          stage: "Kademe veritabanı güncellendi! Tüm sınıf ve sınav modları hazır!",
+          highScore: "Bip-bop-hooray! İşlemcilerim şaşkın! Zekâ seviyen maksimuma ulaştı!",
+          midScore: "Güzel veri girişi! Çözüm kutularından detayları inceleyebilirsin!",
+          lowScore: "Kalibrasyon zamanı! Çözüm açıklamalarını oku, ikinci denemede rekor kıracaksın!"
+        }
+      },
+      astro: {
+        name: "🚀 Uzay Kâşifi Nova",
+        svg: `<svg class="anim-wiggle" viewBox="0 0 64 64" width="58" height="58">
+          <circle cx="32" cy="32" r="22" fill="#e2e8f0" stroke="#38bdf8" stroke-width="3"/>
+          <rect x="18" y="20" width="28" height="20" rx="10" fill="#1e293b"/>
+          <g class="anim-eye">
+            <circle cx="26" cy="30" r="2.5" fill="#facc15"/>
+            <circle cx="38" cy="30" r="2.5" fill="#facc15"/>
+          </g>
+          <path d="M28 35 Q32 38 36 35" stroke="#38bdf8" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M10 32 H14 M50 32 H54" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+        lines: {
+          welcome: "Kaptan köşküne hoş geldin! Oo, galaksinin en parlak öğrencisi gelmiş!",
+          stage: "Yeni yörünge kilitlendi! Bilgi gezegenlerini keşfetmeye hazırız kaptan!",
+          highScore: "Galaktik zafer! Evrenin en zeki astronotu unvanını hak ettin!",
+          midScore: "Başarılı iniş kaptan! Çözüm notlarına göz atarak bir sonraki uçuşta tam puan alabilirsin!",
+          lowScore: "Her uzay yolculuğu yeni bir keşiftir! Çözümleri oku ve yeni görev için tekrar kalkış yap!"
+        }
+      },
+      custom: {
+        name: "🌟 Özel Kahramanın",
+        imgSrc: "",
+        lines: {
+          welcome: "Selam! Oo, süper zeki öğrenci gelmiş! Senin seçtiğin kahraman olarak yanındayım!",
+          stage: "Harika seçim kaptan! Bu kademede de süper işler çıkaracağına eminim!",
+          highScore: "İnanılmaz bir skor! Seninle gurur duyuyorum süper kahraman!",
+          midScore: "Çok güzel ilerleme! Çözümlere bakıp bir sonraki testte 100 yapabilirsin!",
+          lowScore: "Hiç üzülme, pratik yaptıkça süper güçlerin artacak! Çözümleri incele ve tekrar dene!"
+        }
+      }
+    };
+
+    const TIER_BANK = {
+      primary: {
+        "Türkçe": [
+          { topic: "Sözcük Bilgisi", q: "Aşağıdaki sözcüklerden hangisi 'alfabe sırasına göre' diğerlerinden önce gelir?", opts: ["Kitap", "Kalem", "Kedi", "Karpuz"], ans: 3, exp: "'Kalem' ve 'Karpuz' 'Ka' ile başlar; 'l', 'r'den önce geldiği için 'Kalem' önce gelir." },
+          { topic: "Zıt Anlamlılar", q: "'Sabah erkenden uyandım.' cümlesindeki 'sabah' sözcüğünün zıt anlamlısı hangisidir?", opts: ["Öğle", "Akşam", "Gece", "Yarın"], ans: 1, exp: "Sabah sözcüğünün zıt anlamlısı akşam sözcüğüdür." },
+          { topic: "Cümle Tamamlama", q: "Yağmur yağınca yanımıza ------- aldık.", opts: ["şemsiye", "gözlük", "sandalet", "yelpaze"], ans: 0, exp: "Yağmurdan korunmak için şemsiye alınır." },
+          { topic: "Eş Anlamlılar", q: "'Öğretmenimiz bize yeni bir öykü okudu.' cümlesindeki 'öykü' sözcüğünün eş anlamlısı nedir?", opts: ["Masal", "Hikâye", "Şiir", "Bilmece"], ans: 1, exp: "Öykü sözcüğünün eş anlamlısı hikâyedir." },
+          { topic: "Noktalama", q: "Cümlelerin sonuna genellikle hangi noktalama işareti konur?", opts: ["Virgül (,)", "Nokta (.)", "İki nokta (:)", "Kesme işareti (')"], ans: 1, exp: "Tamamlanmış cümlelerin sonuna nokta (.) konur." }
+        ],
+        "Matematik": [
+          { topic: "Toplama ve Çıkarma", q: "28 + 15 - 9 işleminin sonucu kaçtır?", opts: ["32", "34", "36", "43"], ans: 1, exp: "28 + 15 = 43. Sonra 43 - 9 = 34 bulunur." },
+          { topic: "Çarpma İşlemi", q: "Bir sepette 6 elma vardır. 4 sepette toplam kaç elma olur?", opts: ["10", "20", "24", "30"], ans: 2, exp: "4 × 6 = 24 elma vardır." },
+          { topic: "Kesirler", q: "Bir pastanın yarısı (1/2) yenmiştir. Geriye pastanın ne kadarı kalmıştır?", opts: ["Çeyreği", "Yarısı", "Tamamı", "Hiçbiri"], ans: 1, exp: "Bir bütünden yarısı alınırsa diğer yarısı kalır." },
+          { topic: "Saatler", q: "Saat 14.30'dan 45 dakika sonra saat kaç olur?", opts: ["15.00", "15.15", "15.30", "16.00"], ans: 1, exp: "30 dakika eklenince 15.00 olur, kalan 15 dakika daha eklenince 15.15 olur." },
+          { topic: "Bölme İşlemi", q: "36 kalem 4 öğrenciye eşit paylaştırılırsa her öğrenciye kaç kalem düşer?", opts: ["7", "8", "9", "10"], ans: 2, exp: "36 / 4 = 9 kalem düşer." }
+        ],
+        "Fen Bilimleri": [
+          { topic: "Duyu Organlarımız", q: "Gökkuşağındaki renkleri görmemizi sağlayan duyu organımız hangisidir?", opts: ["Kulak", "Göz", "Burun", "Dil"], ans: 1, exp: "Göz, görme duyu organımızdır ve renkleri algılar." },
+          { topic: "Canlı ve Cansız Varlıklar", q: "Aşağıdakilerden hangisi canlı bir varlıktır?", opts: ["Taş", "Saksı çiçeği", "Oyuncak araba", "Kalemlik"], ans: 1, exp: "Saksı çiçeği büyür, beslenir ve solunum yapar; canlı varlıktır." },
+          { topic: "Mıknatıslar", q: "Mıknatıs aşağıdaki maddelerden hangisini çeker?", opts: ["Tahta kaşık", "Plastik tarak", "Toplu iğne", "Cam bardak"], ans: 2, exp: "Mıknatıs demir içeren toplu iğneyi çeker." },
+          { topic: "Maddeyi Tanıyalım", q: "Suyun donmuş haline ne ad verilir?", opts: ["Buhar", "Buz", "Yağmur", "Sis"], ans: 1, exp: "Suyun katı hali buzdur." }
+        ],
+        "Sosyal / Tarih-Coğrafya": [
+          { topic: "Yönler", q: "Güneş'in doğduğu yöne yüzümüzü dönersek arkamız hangi yönü gösterir?", opts: ["Kuzey", "Güney", "Batı", "Doğu"], ans: 2, exp: "Önümüz Doğu ise arkamız Batı'dır." },
+          { topic: "Millî Bayramlarımız", q: "29 Ekim hangi bayramımızın kutlandığı gündür?", opts: ["23 Nisan Ulusal Egemenlik ve Çocuk Bayramı", "19 Mayıs Atatürk'ü Anma, Gençlik ve Spor Bayramı", "Cumhuriyet Bayramı", "30 Ağustos Zafer Bayramı"], ans: 2, exp: "29 Ekim Cumhuriyet Bayramımızdır." },
+          { topic: "Yakın Çevremiz", q: "Aşağıdakilerden hangisi doğal bir unsurdur?", opts: ["Okul binası", "Köprü", "Orman", "Park"], ans: 2, exp: "Orman kendiliğinden oluşan doğal bir unsurdur." }
+        ],
+        "İngilizce": [
+          { topic: "Colors & Numbers", q: "What color is a banana? It is -------.", opts: ["blue", "yellow", "black", "purple"], ans: 1, exp: "Banana (muz) sarı ('yellow') renktir." },
+          { topic: "Greetings", q: "When you meet your teacher in the morning, you say: '-------!'", opts: ["Good night", "Good morning", "Goodbye", "Sorry"], ans: 1, exp: "Sabah selamlaşmasında 'Good morning' denir." },
+          { topic: "School Objects", q: "We write with a ------- in our notebook.", opts: ["pencil", "shoe", "apple", "chair"], ans: 0, exp: "Deftere kalem ('pencil') ile yazılır." }
+        ],
+        "Genel Kültür": [
+          { topic: "Mevsimler", q: "Kış mevsiminden sonra hangi mevsim gelir?", opts: ["Sonbahar", "İlkbahar", "Yaz", "Kış"], ans: 1, exp: "Kıştan sonra ilkbahar gelir." },
+          { topic: "Trafik Kuralları", q: "Yayaların karşıdan karşıya geçerken kullanması gereken güvenli alan hangisidir?", opts: ["Yaya geçidi", "Emniyet şeridi", "Kavşak ortası", "Banket"], ans: 0, exp: "Yayalar yaya geçidini kullanmalıdır." },
+          { topic: "Temel Bilgi", q: "Bir yılda kaç mevsim vardır?", opts: ["2", "3", "4", "6"], ans: 2, exp: "Bir yılda 4 mevsim vardır." }
+        ]
+      },
+      middle_lgs: {
+        "Türkçe": [
+          { topic: "Sözcükte Anlam", q: "Aşağıdaki cümlelerin hangisinde 'açmak' sözcüğü 'bir iş yerini çalışır duruma getirmek' anlamında kullanılmıştır?", opts: ["Sabah erkenden dükkânın kepenklerini açtı.", "Bu yıl mahallemize yeni bir kütüphane açtılar.", "Güneş yüzünü gösterince çiçekler hemen açtı.", "Kardeşim kapıyı açıp içeriye hızlıca girdi."], ans: 1, exp: "'Yeni bir kütüphane açtılar' cümlesinde açmak sözcüğü bir kurumu faaliyete geçirmek anlamındadır." },
+          { topic: "Fiillerde Anlam (Kip)", q: "Aşağıdaki cümlelerin hangisinde eylem dilek-şart kipiyle çekimlenmiştir?", opts: ["Yarın sabah erkenden yola çıkacağız.", "Ödevlerini zamanında bitirmelisin.", "Biraz daha dikkatli okursan hatayı bulursun.", "Dün akşamki maçı heyecanla izledik."], ans: 2, exp: "'okursan' fiilindeki '-sa / -se' eki dilek-şart kipidir." },
+          { topic: "Paragrafta Ana Düşünce", q: "İnsan, bildiklerini başkalarıyla paylaştıkça hem kendi bilgisini pekiştirir hem de çevresini aydınlatır. Bilgi, saklandığında değil aktarıldığında değer kazanır. Bu parçada vurgulanan temel düşünce nedir?", opts: ["Çok kitap okumak insanı geliştirir.", "Bilgi paylaşıldıkça çoğalır ve anlam kazanır.", "Her bilgi her ortamda söylenmemelidir.", "İnsan bilmediği konularda araştırma yapmalıdır."], ans: 1, exp: "Metinde bilginin paylaşıldıkça değer kazandığı vurgulanmaktadır." },
+          { topic: "Cümlede Anlam", q: "Aşağıdaki cümlelerin hangisinde amaç-sonuç ilişkisi vardır?", opts: ["Hava soğuduğu için kalın giyindi.", "Sınavı kazanmak amacıyla düzenli çalışıyor.", "Çok yorulduğundan erkenden uyudu.", "Yağmur yağınca piknik iptal oldu."], ans: 1, exp: "'Sınavı kazanmak amacıyla' ifadesi eylemin amacını belirtmektedir." },
+          { topic: "Söz Sanatları", q: "'Rüzgâr, yaprakların kulağına sonbaharın geldiğini fısıldıyordu.' cümlesinde hangi söz sanatı vardır?", opts: ["Abartma", "Kişileştirme", "Benzetme", "Tezat"], ans: 1, exp: "Rüzgâra insana ait fısıldama özelliği verilerek kişileştirme yapılmıştır." }
+        ],
+        "Matematik": [
+          { topic: "Denklemler", q: "4x - 7 = 2x + 11 denkleminde x değeri kaçtır?", opts: ["2", "7", "9", "18"], ans: 2, exp: "4x - 2x = 11 + 7 => 2x = 18 => x = 9." },
+          { topic: "Oran - Orantı", q: "Aynı nitelikteki 4 işçi bir işi 12 günde bitiriyorsa, 6 işçi aynı işi kaç günde bitirir?", opts: ["6", "8", "10", "18"], ans: 1, exp: "Ters orantı: 4 × 12 = 6 × x => x = 8 gün." },
+          { topic: "Çember ve Daire", q: "Yarıçapı 5 cm olan bir dairenin alanı kaç cm²'dir? (π = 3 alınız)", opts: ["30", "45", "75", "150"], ans: 2, exp: "Alan = π · r² = 3 · 5² = 75 cm²." },
+          { topic: "Üslü İfadeler", q: "2⁴ · 2⁻² işleminin sonucu kaçtır?", opts: ["2", "4", "8", "16"], ans: 1, exp: "Çarpmada üsler toplanır: 2^(4 - 2) = 2² = 4." },
+          { topic: "Çokgenler", q: "Bir düzgün altıgenin bir iç açısının ölçüsü kaç derecedir?", opts: ["108", "120", "135", "140"], ans: 1, exp: "Dış açı 360/6 = 60°, iç açı 180 - 60 = 120°." }
+        ],
+        "Fen Bilimleri": [
+          { topic: "Hücre ve Bölünmeler", q: "Aşağıdaki organellerden hangisi yalnızca bitki hücrelerinde bulunur ve fotosentez yapılmasını sağlar?", opts: ["Mitokondri", "Ribozom", "Kloroplast", "Koful"], ans: 2, exp: "Kloroplast bitki hücrelerinde bulunur ve fotosentez sağlar." },
+          { topic: "Işığın Kırılması", q: "Beyaz ışık prizmadan geçirildiğinde en az kırılan ve en fazla kırılan renkler sırasıyla hangileridir?", opts: ["Kırmızı - Mor", "Mor - Kırmızı", "Sarı - Mavi", "Yeşil - Turuncu"], ans: 0, exp: "En az kırılan kırmızı, en çok kırılan mor renktir." },
+          { topic: "Elektrik Devreleri", q: "Özdeş ampullerden oluşan bir devrede ampuller paralel bağlandığında seri bağlanmaya göre nasıl bir değişim gözlenir?", opts: ["Ampuller daha sönük yanar.", "Ampuller daha parlak yanar.", "Pil daha uzun süre dayanır.", "Devreden akım geçmez."], ans: 1, exp: "Paralel bağlı ampuller daha parlak yanar." },
+          { topic: "Saf Maddeler", q: "Aşağıdakilerden hangisi bir bileşik formülüdür?", opts: ["Fe", "O₂", "H₂O", "Na"], ans: 2, exp: "H₂O hidrojen ve oksijenden oluşan bir bileşiktir." }
+        ],
+        "Sosyal / Tarih-Coğrafya": [
+          { topic: "Osmanlı Tarihi", q: "Osmanlı Devleti'nde denizcilik faaliyetlerinin başlamasını sağlayan ve alınan ilk beylik hangisidir?", opts: ["Karamanoğulları", "Karesioğulları", "Germiyanoğulları", "Aydınoğulları"], ans: 1, exp: "Karesioğulları Beyliği'nin alınmasıyla donanmanın temeli atıldı." },
+          { topic: "Nüfus ve Yerleşme", q: "Türkiye'de nüfusun kıyı bölgelerde ve sanayi şehirlerinde yoğunlaşmasının temel nedeni nedir?", opts: ["Yükseltinin fazla olması", "İklimin elverişli olması ve iş imkânları", "Bitki örtüsünün seyrek olması", "Tarım alanlarının dar olması"], ans: 1, exp: "İklim koşulları, ulaşım ve iş imkânları nüfusu artırır." },
+          { topic: "Bilim Tarihi", q: "'Zîc-i Uluğ Bey' adlı astronomi kataloğunu hazırlayan Türk-İslam bilgini kimdir?", opts: ["İbn-i Sina", "Uluğ Bey", "Piri Reis", "Mimar Sinan"], ans: 1, exp: "Uluğ Bey önemli astronomi çalışmaları yapmıştır." }
+        ],
+        "İngilizce": [
+          { topic: "Comparatives", q: "My brother is 1.85 m tall, and I am 1.70 m tall. So, my brother is ------- than me.", opts: ["shorter", "taller", "heavier", "younger"], ans: 1, exp: "1.85 m daha uzun olduğu için 'taller' kullanılır." },
+          { topic: "Environment", q: "We should ------- paper, glass, and plastic to protect our environment.", opts: ["pollute", "waste", "recycle", "destroy"], ans: 2, exp: "Geri dönüştürmek anlamında 'recycle' kullanılır." },
+          { topic: "Past Simple", q: "Yesterday, we ------- to the museum and ------- many historical artifacts.", opts: ["go / see", "went / saw", "going / seeing", "goes / sees"], ans: 1, exp: "Geçmiş zaman çekimi went / saw şeklindedir." }
+        ],
+        "Genel Kültür": [
+          { topic: "Coğrafya", q: "Türkiye'nin en yüksek dağı olan Ağrı Dağı hangi iki ilimizin sınırları içerisinde yer alır?", opts: ["Van - Hakkâri", "Ağrı - Iğdır", "Kars - Ardahan", "Erzurum - Muş"], ans: 1, exp: "Ağrı Dağı, Ağrı ve Iğdır illeri sınırları içerisindedir." },
+          { topic: "Sanat ve Edebiyat", q: "İstiklal Marşı'mızın bestecisi kimdir?", opts: ["Mehmet Akif Ersoy", "Osman Zeki Üngör", "Cemal Reşit Rey", "Münir Nurettin Selçuk"], ans: 1, exp: "Besteci Osman Zeki Üngör'dür." },
+          { topic: "Bilim", q: "Güneş sistemindeki en büyük gezegen hangisidir?", opts: ["Satürn", "Jüpiter", "Uranüs", "Neptün"], ans: 1, exp: "Jüpiter en büyük gezegendir." }
+        ]
+      },
+      high_tyt: {
+        "Türkçe": [
+          { topic: "Fiilimsiler", q: "Aşağıdaki cümlelerin hangisinde isim-fiil, sıfat-fiil ve zarf-fiil bir arada kullanılmıştır?", opts: ["Koşarak yanımıza gelen çocuğun gülüşü hepimizi mutlu etti.", "Sabah erkenden kalkıp kitap okumayı çok severdi.", "Gördüğü rüyayı annesine heyecanla anlatmaya başladı.", "Yağmur dinince dışarı çıkıp temiz hava aldık."], ans: 0, exp: "'Koşarak' (zarf-fiil), 'gelen' (sıfat-fiil), 'gülüşü' (isim-fiil) aynı cümlede yer alır." },
+          { topic: "Cümlenin Ögeleri", q: "'Geçtiğimiz hafta yayımlanan bu roman, okurları derin bir düşünce yolculuğuna çıkarıyor.' cümlesinin öznesi hangisidir?", opts: ["Bu roman", "Geçtiğimiz hafta yayımlanan bu roman", "Okurları", "Derin bir düşünce yolculuğuna"], ans: 1, exp: "'Geçtiğimiz hafta yayımlanan bu roman' sıfat tamlamasıdır ve bölünmeden özne olur." },
+          { topic: "Sözcük Türleri", q: "'Bugünkü toplantıya tüm yöneticiler katılacak.' cümlesindeki 'Bugünkü' sözcüğünün türü nedir?", opts: ["Zaman zarfı", "Sıfat yapan -ki almış sıfat", "İlgi zamiri", "Bağlaç"], ans: 1, exp: "'Bugünkü toplantı' ismini belirttiği için sıfattır ve bitişik yazılır." },
+          { topic: "Edebiyat", q: "İslamiyet öncesi Türk edebiyatında ölen kişilerin ardından söylenen yas şiirlerine ne ad verilir?", opts: ["Koşuk", "Sagu", "Sav", "Destan"], ans: 1, exp: "Sagu, İslamiyet öncesi yas şiiridir." }
+        ],
+        "Matematik": [
+          { topic: "Kombinasyon", q: "5 kişilik bir öğrenci grubundan 3 kişilik bir temsilci heyeti kaç farklı şekilde seçilebilir?", opts: ["10", "15", "20", "60"], ans: 0, exp: "C(5,3) = (5 × 4) / (2 × 1) = 10 farklı şekilde seçilebilir." },
+          { topic: "Olasılık", q: "İki zar aynı anda atıldığında üst yüze gelen sayıların toplamının 9 olma olasılığı kaçtır?", opts: ["1/12", "1/9", "1/6", "5/36"], ans: 1, exp: "Toplamı 9 olan durumlar: (3,6), (4,5), (5,4), (6,3) -> 4/36 = 1/9." },
+          { topic: "Fonksiyonlar", q: "f(2x - 1) = 4x + 5 olduğuna göre f(5) değeri kaçtır?", opts: ["13", "15", "17", "25"], ans: 2, exp: "2x - 1 = 5 => x = 3. f(5) = 4(3) + 5 = 17." },
+          { topic: "Polinomlar", q: "P(x) = x³ - 2x² + ax - 4 polinomunun (x - 2) ile bölümünden kalan 6 ise a kaçtır?", opts: ["3", "4", "5", "6"], ans: 2, exp: "P(2) = 8 - 8 + 2a - 4 = 6 => 2a = 10 => a = 5." }
+        ],
+        "Fen Bilimleri": [
+          { topic: "Kimya - Mol Kavramı", q: "0,5 mol CO₂ gazı normal koşullarda (NŞA) kaç litre hacim kaplar?", opts: ["5,6 L", "11,2 L", "22,4 L", "44,8 L"], ans: 1, exp: "NŞA'da 1 mol gaz 22,4 L hacim kaplar; 0,5 mol gaz 11,2 L hacim kaplar." },
+          { topic: "Fizik - Elektrik", q: "Direnci 6 Ω olan bir iletkenin uçları arasına 24 V gerilim uygulandığında geçen akım şiddeti kaç Amper olur?", opts: ["2 A", "4 A", "6 A", "144 A"], ans: 1, exp: "V = I · R => 24 = I · 6 => I = 4 Amper." },
+          { topic: "Biyoloji - Hücre Bölünmeleri", q: "Mayoz bölünmede parça değişimi (krossing-over) hangi evrede gerçekleşir?", opts: ["Profaz I", "Metafaz I", "Anafaz II", "Telofaz II"], ans: 0, exp: "Parça değişimi Profaz I evresinde gerçekleşir." },
+          { topic: "Fizik - Dalgalar", q: "Periyodu 0,2 saniye olan bir dalga kaynağının frekansı kaç Hertz (Hz)'dir?", opts: ["0,2", "2", "5", "20"], ans: 2, exp: "f = 1 / 0,2 = 5 Hz." }
+        ],
+        "Sosyal / Tarih-Coğrafya": [
+          { topic: "Tarih", q: "Osmanlı Devleti'nde ilk düzenli ordu olan 'Yaya ve Müsellem' birlikleri hangi padişah döneminde kurulmuştur?", opts: ["Osman Bey", "Orhan Bey", "I. Murad", "Yıldırım Bayezid"], ans: 1, exp: "Orhan Bey döneminde ilk düzenli yaya ve müsellem birlikleri kurulmuştur." },
+          { topic: "Coğrafya", q: "Türkiye'deki akarsuların genel özellikleri arasında aşağıdakilerden hangisi yer almaz?", opts: ["Akış hızları ve hidroelektrik potansiyelleri yüksektir.", "Rejimleri genellikle düzensizdir.", "Ulaşım ve taşımacılığa çok elverişlidirler.", "Boyları genellikle kısadır."], ans: 2, exp: "Eğim ve yükselti fazla olduğu için Türkiye akarsuları ulaşıma elverişli değildir." },
+          { topic: "Felsefe", q: "Doğru bilginin kaynağının akıl olduğunu savunan felsefi akım hangisidir?", opts: ["Empirizm", "Rasyonalizm", "Kritisizm", "Pragmatizm"], ans: 1, exp: "Rasyonalizm bilginin kaynağının akıl olduğunu savunur." }
+        ],
+        "İngilizce": [
+          { topic: "Conditionals", q: "If you ------- regularly, you will definitely improve your English fluency.", opts: ["practice", "practiced", "will practice", "had practiced"], ans: 0, exp: "If Clause Type 1 koşul cümlesinde Simple Present Tense ('practice') kullanılır." },
+          { topic: "Passive Voice", q: "The telephone ------- by Alexander Graham Bell in 1876.", opts: ["invented", "was invented", "is inventing", "has invented"], ans: 1, exp: "Geçmiş zaman edilgen yapıda 'was invented' kullanılır." },
+          { topic: "Present Perfect", q: "I have lived in İzmir ------- 2015.", opts: ["for", "since", "yet", "already"], ans: 1, exp: "Başlangıç yılı verildiği için 'since' kullanılır." }
+        ],
+        "Genel Kültür": [
+          { topic: "Bilim Tarihi", q: "Radyoaktivite üzerine çalışmalarıyla iki farklı bilim dalında Nobel Ödülü kazanan ilk bilim insanı kimdir?", opts: ["Albert Einstein", "Marie Curie", "Isaac Newton", "Nikola Tesla"], ans: 1, exp: "Marie Curie hem Fizik hem Kimya alanında Nobel Ödülü kazanan ilk bilim insanıdır." },
+          { topic: "Dünya Coğrafyası", q: "Dünyanın en derin noktası olan Mariana Çukuru hangi okyanusta yer alır?", opts: ["Atlas Okyanusu", "Hint Okyanusu", "Büyük Okyanus (Pasifik)", "Arktik Okyanusu"], ans: 2, exp: "Mariana Çukuru Büyük Okyanus'un (Pasifik) batısında yer alır." },
+          { topic: "Türk Tarihi", q: "Orhun Yazıtları günümüzde hangi ülkenin sınırları içerisinde yer alır?", opts: ["Kazakistan", "Moğolistan", "Özbekistan", "Kırgızistan"], ans: 1, exp: "Orhun Yazıtları Moğolistan sınırları içerisindedir." }
+        ]
+      }
+    };
+
+    // Sorulan Soruları Takip Hafızası (Tekrarı Önleme)
+    const SEEN_STORAGE_KEY = "akilli_quiz_seen_questions_v1";
+    let seenSignatures = new Set();
+
+    function loadSeenQuestions() {
+      try {
+        const raw = localStorage.getItem(SEEN_STORAGE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) seenSignatures = new Set(arr);
+        }
+      } catch (e) {
+        seenSignatures = new Set();
+      }
+      updateSeenUI();
+    }
+
+    function saveSeenQuestions(questions) {
+      questions.forEach(q => {
+        if (q && q.q) {
+          seenSignatures.add(normalizeQ(q.q));
+        }
+      });
+      try {
+        localStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify(Array.from(seenSignatures).slice(-600)));
+      } catch (e) {}
+      updateSeenUI();
+    }
+
+    function normalizeQ(text) {
+      return String(text || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function updateSeenUI() {
+      const el = document.getElementById("seenCountLabel");
+      if (el) {
+        el.textContent = `${seenSignatures.size} soru kayıtlı`;
+      }
+    }
+
+    function getTierKey(gradeVal) {
+      if (["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"].includes(gradeVal)) return "primary";
+      if (["9. Sınıf", "10. Sınıf", "11. Sınıf", "12. Sınıf", "TYT"].includes(gradeVal)) return "high_tyt";
+      return "middle_lgs";
+    }
+
+    let state = {
+      charKey: "minion",
+      peekSide: "right",
+      peekTimer: null,
+      grade: "10. Sınıf",
+      difficulty: "Orta / Sınav Ayarı",
+      subjects: ["Türkçe", "Matematik"],
+      count: 5,
+      questions: [],
+      answers: {},
+      timerInterval: null,
+      secondsElapsed: 0,
+      isFinished: false
+    };
+
+    const openMenuBtn = document.getElementById("openMenuBtn");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const settingsDrawer = document.getElementById("settingsDrawer");
+    const darkModeBtn = document.getElementById("darkModeBtn");
+    const lightModeBtn = document.getElementById("lightModeBtn");
+    const resetSeenBtn = document.getElementById("resetSeenBtn");
+    const charCardBtns = document.querySelectorAll(".char-card-btn");
+    const customCharUpload = document.getElementById("customCharUpload");
+
+    const peekAssistant = document.getElementById("peekAssistant");
+    const peekAvatarStage = document.getElementById("peekAvatarStage");
+    const peekCharTitle = document.getElementById("peekCharTitle");
+    const peekSpeechText = document.getElementById("peekSpeechText");
+    const peekDismissBtn = document.getElementById("peekDismissBtn");
+
+    const quickStagePills = document.querySelectorAll(".quick-pill");
+    const gradeSelect = document.getElementById("gradeSelect");
+    const difficultySelect = document.getElementById("difficultySelect");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const selectAllBtn = document.getElementById("selectAllSubjects");
+    const clearSubjectsBtn = document.getElementById("clearSubjects");
+    const countBtns = document.querySelectorAll(".count-btn");
+    const customCountInput = document.getElementById("customCountInput");
+    const startBtn = document.getElementById("startBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const finishBtn = document.getElementById("finishBtn");
+    const stickyBar = document.getElementById("stickyBar");
+    const loaderCard = document.getElementById("loaderCard");
+    const resultCard = document.getElementById("resultCard");
+    const quizArea = document.getElementById("quizArea");
+    const questionsContainer = document.getElementById("questionsContainer");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const progressText = document.getElementById("progressText");
+    const sourceBadge = document.getElementById("sourceBadge");
+
+    loadSeenQuestions();
+
+    resetSeenBtn.addEventListener("click", () => {
+      seenSignatures.clear();
+      try {
+        localStorage.removeItem(SEEN_STORAGE_KEY);
+      } catch (e) {}
+      updateSeenUI();
+      triggerPeek("stage", true);
+    });
+
+    function openDrawer() {
+      settingsDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      settingsDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    }
+
+    openMenuBtn.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    ["minion", "scrat", "robo", "astro"].forEach(key => {
+      const el = document.getElementById(`preview-${key}`);
+      if (el) el.innerHTML = CHARACTERS[key].svg;
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("quiz_theme", theme);
+      darkModeBtn.classList.toggle("active", theme === "dark");
+      lightModeBtn.classList.toggle("active", theme === "light");
+    }
+
+    const savedTheme = localStorage.getItem("quiz_theme") || "dark";
+    applyTheme(savedTheme);
+
+    darkModeBtn.addEventListener("click", () => applyTheme("dark"));
+    lightModeBtn.addEventListener("click", () => applyTheme("light"));
+
+    function renderAvatarContent(charKey) {
+      const charData = CHARACTERS[charKey] || CHARACTERS.minion;
+      peekCharTitle.textContent = charData.name;
+      if (charKey === "custom" && charData.imgSrc) {
+        peekAvatarStage.innerHTML = `<img src="${charData.imgSrc}" alt="Özel Karakter" />`;
+      } else {
+        peekAvatarStage.innerHTML = charData.svg;
+      }
+    }
+
+    function triggerPeek(stageKey, toggleSide = true) {
+      if (document.body.classList.contains("quiz-active")) return;
+
+      clearTimeout(state.peekTimer);
+      peekAssistant.classList.remove("visible");
+
+      setTimeout(() => {
+        if (toggleSide) {
+          state.peekSide = state.peekSide === "right" ? "left" : "right";
+        }
+        peekAssistant.classList.remove("side-right", "side-left");
+        peekAssistant.classList.add(`side-${state.peekSide}`);
+
+        const charData = CHARACTERS[state.charKey] || CHARACTERS.minion;
+        renderAvatarContent(state.charKey);
+        peekSpeechText.textContent = charData.lines[stageKey] || charData.lines.welcome;
+
+        requestAnimationFrame(() => {
+          peekAssistant.classList.add("visible");
+        });
+
+        state.peekTimer = setTimeout(() => {
+          peekAssistant.classList.remove("visible");
+        }, 7000);
+      }, 180);
+    }
+
+    peekDismissBtn.addEventListener("click", () => {
+      clearTimeout(state.peekTimer);
+      peekAssistant.classList.remove("visible");
+    });
+
+    peekAvatarStage.addEventListener("click", () => {
+      triggerPeek("welcome", true);
+    });
+
+    charCardBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        charCardBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.charKey = btn.dataset.char;
+        closeDrawer();
+        triggerPeek("welcome", true);
+      });
+    });
+
+    customCharUpload.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        CHARACTERS.custom.imgSrc = ev.target.result;
+        charCardBtns.forEach(b => b.classList.remove("active"));
+        state.charKey = "custom";
+        closeDrawer();
+        triggerPeek("welcome", true);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.addEventListener("load", () => {
+      setTimeout(() => triggerPeek("welcome", false), 500);
+    });
+
+    const stageDefaults = {
+      ilkokul: "2. Sınıf",
+      ortaokul: "7. Sınıf",
+      lgs: "LGS",
+      lise: "10. Sınıf",
+      tyt: "TYT"
+    };
+
+    quickStagePills.forEach(pill => {
+      pill.addEventListener("click", () => {
+        quickStagePills.forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        const targetGrade = stageDefaults[pill.dataset.stage];
+        if (targetGrade) {
+          gradeSelect.value = targetGrade;
+          state.grade = targetGrade;
+          triggerPeek("stage", true);
+        }
+      });
+    });
+
+    gradeSelect.addEventListener("change", () => {
+      state.grade = gradeSelect.value;
+      triggerPeek("stage", true);
+    });
+
+    difficultySelect.addEventListener("change", () => {
+      state.difficulty = difficultySelect.value;
+    });
+
+    function syncSubjectUI() {
+      tabBtns.forEach(btn => {
+        const subj = btn.dataset.subject;
+        const box = btn.querySelector(".check-box");
+        if (state.subjects.includes(subj)) {
+          btn.classList.add("active");
+          box.textContent = "✓";
+        } else {
+          btn.classList.remove("active");
+          box.textContent = "";
+        }
+      });
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const subj = btn.dataset.subject;
+        if (state.subjects.includes(subj)) {
+          state.subjects = state.subjects.filter(s => s !== subj);
+        } else {
+          state.subjects.push(subj);
+        }
+        syncSubjectUI();
+      });
+    });
+
+    selectAllBtn.addEventListener("click", () => {
+      state.subjects = Array.from(tabBtns).map(b => b.dataset.subject);
+      syncSubjectUI();
+    });
+
+    clearSubjectsBtn.addEventListener("click", () => {
+      state.subjects = [];
+      syncSubjectUI();
+    });
+
+    countBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        countBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        customCountInput.value = "";
+        customCountInput.classList.remove("active");
+        state.count = parseInt(btn.dataset.count, 10);
+      });
+    });
+
+    customCountInput.addEventListener("input", () => {
+      const val = parseInt(customCountInput.value, 10);
+      if (!isNaN(val) && val > 0) {
+        countBtns.forEach(b => b.classList.remove("active"));
+        customCountInput.classList.add("active");
+        state.count = Math.min(val, 50);
+      } else {
+        customCountInput.classList.remove("active");
+      }
+    });
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      state.secondsElapsed = 0;
+      timerDisplay.textContent = "⏱ 00:00";
+      state.timerInterval = setInterval(() => {
+        state.secondsElapsed++;
+        timerDisplay.textContent = "⏱ " + formatTime(state.secondsElapsed);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(state.timerInterval);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateDynamicMath(tier, needed) {
+      const list = [];
+      for (let i = 0; i < needed; i++) {
+        if (tier === "primary") {
+          const a = Math.floor(Math.random() * 45) + 12;
+          const b = Math.floor(Math.random() * 25) + 6;
+          const ansVal = a + b;
+          const opts = shuffle([ansVal, ansVal + 3, ansVal - 2, ansVal + 7].map(String));
+          list.push({
+            subject: "Matematik",
+            topic: "Toplama İşlemi",
+            q: `${a} + ${b} işleminin sonucu kaçtır?`,
+            opts,
+            ans: opts.indexOf(String(ansVal)),
+            exp: `${a} ile ${b} toplandığında sonuç ${ansVal} bulunur.`
+          });
+        } else if (tier === "high_tyt") {
+          const m = Math.floor(Math.random() * 7) + 2;
+          const n = Math.floor(Math.random() * 14) + 1;
+          const k = Math.floor(Math.random() * 9) + 2;
+          const val = m * k + n;
+          const opts = shuffle([val, val + m, val - n, m + n + k].map(String));
+          list.push({
+            subject: "Matematik",
+            topic: "Fonksiyonlar",
+            q: `f(x) = ${m}x + ${n} fonksiyonu veriliyor. Buna göre f(${k}) değeri kaçtır?`,
+            opts,
+            ans: opts.indexOf(String(val)),
+            exp: `x yerine ${k} yazarsak: f(${k}) = ${m}·${k} + ${n} = ${val} olur.`
+          });
+        } else {
+          const a = Math.floor(Math.random() * 8) + 2;
+          const x = Math.floor(Math.random() * 12) + 2;
+          const b = Math.floor(Math.random() * 15) + 1;
+          const c = a * x + b;
+          const opts = shuffle([x, x + 2, x - 1, x + 4].map(String));
+          list.push({
+            subject: "Matematik",
+            topic: "Denklemler",
+            q: `${a}x + ${b} = ${c} denkleminde x değeri kaçtır?`,
+            opts,
+            ans: opts.indexOf(String(x)),
+            exp: `${a}x = ${c} - ${b} => ${a}x = ${c - b} => x = ${x} bulunur.`
+          });
+        }
+      }
+      return list;
+    }
+
+    async function fetchQuestions(grade, difficulty, subjects, count) {
+      const subjectsStr = subjects.join(", ");
+      const avoidSample = Array.from(seenSignatures).slice(-12).join(" | ");
+      const prompt = `Türkiye MEB müfredatına uygun, "${grade}" düzeyinde, "${difficulty}" zorluğunda, şu derslerden dengeli dağılımlı karma toplam ${count} adet özgün çoktan seçmeli test sorusu üret: [${subjectsStr}].
+Daha önce sorulmuş şu soruları kesinlikle tekrarlama: [${avoidSample}].
+Her soruda farklı bir örnek, sayı veya cümle kullan.
+Sadece geçerli bir JSON dizisi döndür, başka hiçbir açıklama veya markdown yazma. Format:
+[{"subject":"Ders Adı","topic":"Konu Adı","q":"Soru metni","opts":["A şıkkı","B şıkkı","C şıkkı","D şıkkı"],"ans":0,"exp":"Kısa çözüm açıklaması"}]`;
+
+      let collected = [];
+      let usedLiveAI = false;
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 14000);
+
+        const res = await fetch("https://text.pollinations.ai/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            messages: [
+              { role: "system", content: "Sen Türkiye MEB müfredatına hakim uzman bir öğretmensin. Daha önce sorulmuş soruları tekrarlamaz, yalnızca saf JSON dizisi döndürürsün." },
+              { role: "user", content: prompt }
+            ],
+            model: "openai",
+            seed: Math.floor(Math.random() * 1000000)
+          })
+        });
+
+        clearTimeout(timeoutId);
+
+        if (res.ok) {
+          const rawText = await res.text();
+          const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            const valid = parsed.filter(item =>
+              item && typeof item.q === "string" &&
+              Array.isArray(item.opts) && item.opts.length === 4 &&
+              typeof item.ans === "number" && item.ans >= 0 && item.ans <= 3
+            );
+
+            for (const item of valid) {
+              const sig = normalizeQ(item.q);
+              if (!seenSignatures.has(sig) && !collected.some(c => normalizeQ(c.q) === sig)) {
+                collected.push(item);
+                usedLiveAI = true;
+              }
+            }
+          }
+        }
+      } catch (err) {}
+
+      if (collected.length < count) {
+        const needed = count - collected.length;
+        const localPool = buildLocalPool(grade, subjects, needed, collected);
+        collected = [...collected, ...localPool].slice(0, count);
+      } else {
+        collected = collected.slice(0, count);
+      }
+
+      sourceBadge.textContent = usedLiveAI
+        ? `🌐 Canlı AI (Tekrarsız) • ${grade}`
+        : `📚 Müfredat Havuzu (Tekrarsız) • ${grade}`;
+
+      saveSeenQuestions(collected);
+      return collected;
+    }
+
+    function buildLocalPool(grade, subjects, needed, existingList = []) {
+      const tier = getTierKey(grade);
+      const bank = TIER_BANK[tier] || TIER_BANK.middle_lgs;
+      const existingSigs = new Set(existingList.map(x => normalizeQ(x.q)));
+
+      let unseenCandidates = [];
+      let seenFallbackCandidates = [];
+
+      subjects.forEach(subj => {
+        const bankItems = (bank[subj] || []).map(item => ({ ...item, subject: subj }));
+        const dynItems = subj === "Matematik" ? generateDynamicMath(tier, 20) : [];
+        const allForSubj = shuffle([...dynItems, ...bankItems]);
+
+        allForSubj.forEach(item => {
+          const sig = normalizeQ(item.q);
+          if (existingSigs.has(sig)) return;
+          if (!seenSignatures.has(sig)) {
+            unseenCandidates.push(item);
+          } else {
+            seenFallbackCandidates.push(item);
+          }
+        });
+      });
+
+      // Eğer tüm sorular görüldüyse hafızayı otomatik tazeleyip yeni tur başlat
+      if (unseenCandidates.length === 0) {
+        seenSignatures.clear();
+        try { localStorage.removeItem(SEEN_STORAGE_KEY); } catch (e) {}
+        updateSeenUI();
+        subjects.forEach(subj => {
+          const bankItems = (bank[subj] || []).map(item => ({ ...item, subject: subj }));
+          const dynItems = subj === "Matematik" ? generateDynamicMath(tier, 20) : [];
+          unseenCandidates.push(...shuffle([...dynItems, ...bankItems]));
+        });
+      }
+
+      const finalSelection = [];
+      const perSubj = Math.max(1, Math.ceil(needed / subjects.length));
+
+      subjects.forEach(subj => {
+        const matching = unseenCandidates.filter(x => x.subject === subj);
+        matching.slice(0, perSubj).forEach(m => {
+          const s = normalizeQ(m.q);
+          if (!existingSigs.has(s) && finalSelection.length < needed) {
+            existingSigs.add(s);
+            finalSelection.push(m);
+          }
+        });
+      });
+
+      for (const cand of [...unseenCandidates, ...seenFallbackCandidates]) {
+        if (finalSelection.length >= needed) break;
+        const s = normalizeQ(cand.q);
+        if (!existingSigs.has(s)) {
+          existingSigs.add(s);
+          finalSelection.push(cand);
+        }
+      }
+
+      return shuffle(finalSelection).slice(0, needed);
+    }
+
+    function updateProgress() {
+      const total = state.questions.length;
+      const answeredCount = Object.keys(state.answers).length;
+      progressText.textContent = `${answeredCount} / ${total} Soru Cevaplandı`;
+    }
+
+    function renderQuestions() {
+      questionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      state.questions.forEach((item, qIdx) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.id = `q-card-${qIdx}`;
+
+        const subjTitle = item.subject ? `${item.subject} • ` : "";
+        const header = document.createElement("div");
+        header.className = "q-header";
+        header.innerHTML = `
+          <span class="q-num">Soru ${qIdx + 1}</span>
+          <span class="q-topic">${subjTitle}${item.topic || ""}</span>
+        `;
+
+        const qText = document.createElement("div");
+        qText.className = "q-text";
+        qText.textContent = item.q;
+
+        const optsCol = document.createElement("div");
+        optsCol.className = "options-col";
+
+        item.opts.forEach((optText, oIdx) => {
+          const label = document.createElement("div");
+          label.className = "opt-label";
+          label.dataset.q = qIdx;
+          label.dataset.o = oIdx;
+          label.innerHTML = `
+            <span class="opt-letter">${letters[oIdx]}</span>
+            <span>${optText}</span>
+          `;
+
+          label.addEventListener("click", () => {
+            if (state.isFinished) return;
+            state.answers[qIdx] = oIdx;
+            const siblings = optsCol.querySelectorAll(".opt-label");
+            siblings.forEach(s => s.classList.remove("selected"));
+            label.classList.add("selected");
+            updateProgress();
+          });
+
+          optsCol.appendChild(label);
+        });
+
+        const expBox = document.createElement("div");
+        expBox.className = "explanation-box";
+        expBox.id = `exp-${qIdx}`;
+        expBox.innerHTML = `<strong>Çözüm Açıklaması:</strong> ${item.exp || "Doğru seçenek işaretlenmiştir."}`;
+
+        card.appendChild(header);
+        card.appendChild(qText);
+        card.appendChild(optsCol);
+        card.appendChild(expBox);
+        questionsContainer.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    async function startQuiz() {
+      if (state.subjects.length === 0) {
+        alert("Lütfen en az bir ders seçin!");
+        return;
+      }
+
+      const customVal = parseInt(customCountInput.value, 10);
+      if (!isNaN(customVal) && customVal > 0) {
+        state.count = Math.min(customVal, 50);
+        customCountInput.value = state.count;
+      } else if (!state.count || state.count < 1) {
+        state.count = 5;
+      }
+
+      state.grade = gradeSelect.value;
+      state.difficulty = difficultySelect.value;
+
+      clearTimeout(state.peekTimer);
+      peekAssistant.classList.remove("visible");
+      document.body.classList.add("quiz-active");
+
+      state.isFinished = false;
+      state.answers = {};
+      resultCard.classList.remove("visible");
+      quizArea.style.display = "none";
+      stickyBar.classList.remove("visible");
+      loaderCard.classList.add("visible");
+
+      const questions = await fetchQuestions(state.grade, state.difficulty, state.subjects, state.count);
+      state.questions = questions;
+
+      loaderCard.classList.remove("visible");
+      renderQuestions();
+      quizArea.style.display = "block";
+      finishBtn.style.display = "block";
+      stickyBar.classList.add("visible");
+      startTimer();
+
+      quizArea.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function finishQuiz() {
+      if (state.isFinished) return;
+      state.isFinished = true;
+      stopTimer();
+      finishBtn.style.display = "none";
+
+      document.body.classList.remove("quiz-active");
+
+      let correct = 0;
+      let wrong = 0;
+      let blank = 0;
+
+      state.questions.forEach((item, qIdx) => {
+        const userAns = state.answers[qIdx];
+        const card = document.getElementById(`q-card-${qIdx}`);
+        const expBox = document.getElementById(`exp-${qIdx}`);
+        const optEls = card.querySelectorAll(".opt-label");
+
+        optEls.forEach((el, oIdx) => {
+          if (oIdx === item.ans) {
+            el.classList.add("opt-correct");
+          } else if (userAns === oIdx && userAns !== item.ans) {
+            el.classList.add("opt-wrong");
+          }
+        });
+
+        if (userAns === undefined) {
+          blank++;
+          card.classList.add("blank-card");
+        } else if (userAns === item.ans) {
+          correct++;
+          card.classList.add("correct-card");
+        } else {
+          wrong++;
+          card.classList.add("wrong-card");
+        }
+
+        expBox.classList.add("visible");
+      });
+
+      const score = Math.round((correct / state.questions.length) * 100);
+      const subjSummary = state.subjects.length > 3
+        ? `${state.subjects.length} Ders Karma`
+        : state.subjects.join(" + ");
+
+      document.getElementById("resultTitle").textContent = `${state.grade} • ${subjSummary} Sonucu`;
+      document.getElementById("scoreValue").textContent = score;
+      document.getElementById("statCorrect").textContent = correct;
+      document.getElementById("statWrong").textContent = wrong;
+      document.getElementById("statBlank").textContent = blank;
+      document.getElementById("statTime").textContent = formatTime(state.secondsElapsed);
+
+      resultCard.classList.add("visible");
+      resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      if (score >= 80) {
+        triggerPeek("highScore", true);
+      } else if (score >= 50) {
+        triggerPeek("midScore", true);
+      } else {
+        triggerPeek("lowScore", true);
+      }
+    }
+
+    startBtn.addEventListener("click", startQuiz);
+    retryBtn.addEventListener("click", startQuiz);
+    finishBtn.addEventListener("click", finishQuiz);
+  </script>
+</body>
+</html>
